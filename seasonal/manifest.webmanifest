@@ -1,0 +1,19 @@
+{
+  "name": "رواد الأنشطة الموسمية",
+  "short_name": "رواد الأنشطة",
+  "description": "منصة الأنشطة الموسمية · مؤسسة الرواد للتربية والتعليم",
+  "lang": "ar",
+  "dir": "rtl",
+  "id": "/seasonal/",
+  "start_url": "/seasonal/?src=app",
+  "scope": "/seasonal/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#FFFFFF",
+  "theme_color": "#094496",
+  "icons": [
+    { "src": "/seasonal/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/seasonal/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/seasonal/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
