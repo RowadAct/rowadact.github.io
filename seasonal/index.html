@@ -89,7 +89,7 @@
   var ios=/iphone|ipad|ipod/i.test(navigator.userAgent);
   // 3 نوفمبر: جسر الجولة داخل المنصة: تسأل هل التثبيت متاح، وتطلبه بزر «تثبيت التطبيق الآن»
   window.addEventListener('message',function(e){var d=e.data||{};if(!fromApp(e)){return;}
-    if(d.rm==='go'&&/^(app|admin|parent)$/.test(d.page||'')){go(d.page);}
+    if(d.rm==='go'&&/^(app|admin|parent|team)$/.test(d.page||'')){go(d.page);}
     if(d.rm==='env?'){try{e.source.postMessage({rm:'env',can:!!evt,standalone:!!standalone,ios:ios},'*');}catch(x){}}
     if(d.rm==='install'){if(evt){var src=e.source;evt.prompt();evt.userChoice.then(function(c){ins.classList.remove('on');evt=null;try{src.postMessage({rm:'installed',ok:c&&c.outcome==='accepted'},'*');}catch(x){}});}}
   });
