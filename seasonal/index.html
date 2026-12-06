@@ -83,7 +83,10 @@
   var lt=setInterval(function(){if(lp<55){lp+=(56-lp)*0.08;lb.style.width=lp+'%';ln.textContent=Math.round(lp)+'%';}},140);
   var ld=document.getElementById('ld');
   f.addEventListener('load',function(){clearInterval(lt);lb.style.width='100%';ln.textContent='100%';setTimeout(function(){ld.classList.add('out');},150);});
-  f.src=url(deep?'admin':'app');
+  // آخر فضاء فُتح يُفتح مباشرة، فلا تمرّ صفحة الدخول ثم الفضاء (تحميلان). إن انتهت الجلسة يعود الفضاء نفسه إلى الدخول.
+  function lastPg(){try{var v=localStorage.getItem('rs_last')||'';return /^(admin|parent|team)$/.test(v)?v:'';}catch(e){return '';}}
+  function keepPg(p){try{localStorage.setItem('rs_last',p);}catch(e){}}
+  f.src=url(deep?'admin':(lastPg()||'app'));
   // الانتقال بين الدخول ولوحة الإدارة وفضاء الولي دون الخروج من التطبيق، والتحميل يغطي الشاشة حتى تجهز الصفحة الجديدة
   // زر «رجوع» يظهر فوق الصفحات القديمة فقط، وزر الرجوع في الهاتف يعمل أيضًا
   var bk=document.getElementById('bk'),backTo='';
@@ -91,7 +94,7 @@
   window.addEventListener('popstate',function(){if(backTo){var b=backTo;backTo='';bk.classList.remove('on');go(b);}});
   function go(page,back){if(back&&/^(admin|app|parent|team)$/.test(back)){if(!backTo){history.pushState({rs:1},'');}backTo=back;bk.classList.add('on');}else if(backTo&&/^(admin|app|parent|team)$/.test(page)){backTo='';bk.classList.remove('on');}
     lp=0;lb.style.width='0';ln.textContent='0%';ld.classList.add('cont');ld.classList.remove('out');clearInterval(lt);
-    lt=setInterval(function(){if(lp<90){lp+=(91-lp)*0.08;lb.style.width=lp+'%';ln.textContent=Math.round(lp)+'%';}},140);f.src=url(page);}
+    lt=setInterval(function(){if(lp<90){lp+=(91-lp)*0.08;lb.style.width=lp+'%';ln.textContent=Math.round(lp)+'%';}},140);if(!back&&/^(admin|app|parent|team)$/.test(page)){keepPg(page);}f.src=url(page);}
   if('serviceWorker' in navigator){navigator.serviceWorker.register('/seasonal/sw.js',{scope:'/seasonal/'}).catch(function(){});}
   // دعوة التثبيت: أندرويد بزر، والآيفون بشرح «مشاركة ← إضافة إلى الشاشة الرئيسية». تظهر بعد 4 ثوانٍ، ولا تعود بعد إغلاقها أسبوعًا.
   var standalone=(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone;
