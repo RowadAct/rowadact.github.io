@@ -108,6 +108,9 @@
   // 3 نوفمبر: جسر الجولة داخل المنصة: تسأل هل التثبيت متاح، وتطلبه بزر «تثبيت التطبيق الآن»
   window.addEventListener('message',function(e){var d=e.data||{};if(!fromApp(e)){return;}
     if(d.rm==='go'&&/^(app|admin|parent|team|dashboard|transport|super|register)$/.test(d.page||'')){go(d.page,d.back);}
+    // 7 ديسمبر: نسخة من الدخول عند الغلاف (تخزين أساسي لا يمسحه آيفون)، تُرجَع للمنصة إن ضاع تخزينها
+    if(d.rm==='kv'){try{if(d.v){localStorage.setItem('rs_sess',String(d.v));}else{localStorage.removeItem('rs_sess');}}catch(x){}}
+    if(d.rm==='kv?'){try{e.source.postMessage({rm:'kv!',v:localStorage.getItem('rs_sess')||'',last:lastPg()},'*');}catch(x){}}
     if(d.rm==='env?'){try{e.source.postMessage({rm:'env',can:!!evt,standalone:!!standalone,ios:ios},'*');}catch(x){}}
     if(d.rm==='install'){if(evt){var src=e.source;evt.prompt();evt.userChoice.then(function(c){ins.classList.remove('on');evt=null;try{src.postMessage({rm:'installed',ok:c&&c.outcome==='accepted'},'*');}catch(x){}});}}
   });
