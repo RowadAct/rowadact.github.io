@@ -101,15 +101,17 @@
   var bk=document.getElementById('bk'),backTo='';
   bk.onclick=function(){history.back();};
   // زر الرجوع في الهاتف: نُبقي سجلًا احتياطيًا واحدًا، ونسأل المنصة عند كل ضغطة (تغلق نافذة، ترجع خطوة، أو تسأل قبل الخروج)
-  var appWin=null,leaving=false,bkWait=0;
-  function guard(){try{history.pushState({rsg:1},'');}catch(x){}}
+  var appWin=null,leaving=false,bkWait=0,depth=0,acted=false;
+  function guard(){try{history.pushState({rsg:1},'');depth++;}catch(x){}}
   guard();
   window.addEventListener('message',function(e){if(fromApp(e)&&e.source){appWin=e.source;}var d=e.data||{};if(!fromApp(e)||d.rm!=='back!'){return;}
-    clearTimeout(bkWait);if(d.h==='done'||d.h==='stay'){guard();}else if(d.h==='exit'){leaving=true;history.back();}});
+    clearTimeout(bkWait);if(d.h==='done'||d.h==='stay'){if(depth<1){guard();}}else if(d.h==='exit'){leaving=true;history.go(-Math.max(1,depth+1));}});
+  // أول لمسة داخل المنصة: سجل احتياطي يُنشأ بعد تفاعل المستخدم، فلا يتخطاه أندرويد عند الرجوع
+  window.addEventListener('message',function(e){var d=e.data||{};if(!fromApp(e)||d.rm!=='act'){return;}if(!acted||depth<1){acted=true;guard();}});
   function askOwn(){var o=document.getElementById('bx');o.classList.add('on');}
-  document.getElementById('bxS').onclick=function(){document.getElementById('bx').classList.remove('on');guard();};
-  document.getElementById('bxE').onclick=function(){document.getElementById('bx').classList.remove('on');leaving=true;history.back();};
-  window.addEventListener('popstate',function(){if(backTo){var b=backTo;backTo='';bk.classList.remove('on');go(b);return;}
+  document.getElementById('bxS').onclick=function(){document.getElementById('bx').classList.remove('on');if(depth<1){guard();}};
+  document.getElementById('bxE').onclick=function(){document.getElementById('bx').classList.remove('on');leaving=true;history.go(-Math.max(1,depth+1));};
+  window.addEventListener('popstate',function(){if(backTo){var b=backTo;backTo='';bk.classList.remove('on');go(b);return;}depth=Math.max(0,depth-1);
     if(leaving){return;}
     if(!appWin){askOwn();return;}
     try{appWin.postMessage({rm:'back'},'*');}catch(x){askOwn();return;}
