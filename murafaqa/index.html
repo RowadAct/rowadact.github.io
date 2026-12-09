@@ -66,7 +66,10 @@
   var f=document.getElementById('f');
   var lp=0,lb=document.getElementById('ldb'),ln=document.getElementById('ldn');
   var lt=setInterval(function(){if(lp<55){lp+=(56-lp)*0.08;lb.style.width=lp+'%';ln.textContent=Math.round(lp)+'%';}},140);
-  f.addEventListener('load',function(){clearInterval(lt);lb.style.width='55%';ln.textContent='55%';var l=document.getElementById('ld');if(l){setTimeout(function(){l.style.opacity=0;setTimeout(function(){l.remove();},450);},150);}});
+  // 9 ديسمبر: شاشة اللوقو تبقى حتى تُرسم المنصة فعلًا (رسالة ready من داخلها)، فلا تظهر شاشة بيضاء بينهما
+  var shown=false;function reveal(){if(shown){return;}shown=true;clearInterval(lt);lb.style.width='100%';ln.textContent='100%';var l=document.getElementById('ld');if(l){setTimeout(function(){l.style.opacity=0;setTimeout(function(){l.remove();},450);},120);}}
+  window.addEventListener('message',function(e){var d=e.data||{};if(d.rm==='ready'){reveal();}});
+  f.addEventListener('load',function(){clearInterval(lt);lt=setInterval(function(){if(lp<92){lp+=(93-lp)*0.06;lb.style.width=lp+'%';ln.textContent=Math.round(lp)+'%';}},140);setTimeout(reveal,15000);});
   f.src=APP+location.search+location.hash;
   if('serviceWorker' in navigator){navigator.serviceWorker.register('/murafaqa/sw.js',{scope:'/murafaqa/'}).catch(function(){});}
   // دعوة التثبيت: أندرويد بزر، والآيفون بشرح «مشاركة ← إضافة إلى الشاشة الرئيسية». تظهر بعد 4 ثوانٍ، ولا تعود بعد إغلاقها أسبوعًا.
