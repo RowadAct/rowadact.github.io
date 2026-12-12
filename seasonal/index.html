@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
 <title>رواد الأنشطة الموسمية | الرواد</title>
 <meta name="description" content="منصة الأنشطة الموسمية · مؤسسة الرواد للتربية والتعليم · فرع الأنشطة المكملة.">
 <meta property="og:title" content="رواد الأنشطة الموسمية · مؤسسة الرواد">
@@ -84,7 +84,9 @@
   var qs=new URLSearchParams(location.search),deep=/^[a-z]{2,12}$/.test(qs.get('go')||'')?qs.get('go'):'';
   // رابط الانضمام للطاقم: rowadact.github.io/seasonal/?team ← الرقم الجديد يذهب لاستمارة الطاقم بدل العائلة
   var joinTeam=qs.has('team');
-  function url(page){var u=APP+'?page='+page+'&shell=1';if(deep&&page==='admin'){u+='&sec='+deep;deep='';}if(joinTeam&&page==='app'){u+='&join=team';}return u;}
+  // 10 ديسمبر: رابط تصفّح البرامج دون تسجيل: rowadact.github.io/seasonal/?progs
+  var progs=qs.has('progs');
+  function url(page){var u=APP+'?page='+page+'&shell=1';if(deep&&page==='admin'){u+='&sec='+deep;deep='';}if(joinTeam&&page==='app'){u+='&join=team';}if(progs&&page==='app'){u+='&progs=1';progs=false;}return u;}
   // نقبل الرسائل من صفحة المنصة الداخلية فقط
   function fromApp(e){return /\.googleusercontent\.com$/.test(String(e.origin||''));}
   var f=document.getElementById('f');
@@ -95,7 +97,7 @@
   // آخر فضاء فُتح يُفتح مباشرة، فلا تمرّ صفحة الدخول ثم الفضاء (تحميلان). إن انتهت الجلسة يعود الفضاء نفسه إلى الدخول.
   function lastPg(){try{var v=localStorage.getItem('rs_last')||'';return /^(admin|parent|team)$/.test(v)?v:'';}catch(e){return '';}}
   function keepPg(p){try{localStorage.setItem('rs_last',p);}catch(e){}}
-  f.src=url(deep?'admin':(joinTeam?'app':(lastPg()||'app')));
+  f.src=url(deep?'admin':((joinTeam||progs)?'app':(lastPg()||'app')));
   // الانتقال بين الدخول ولوحة الإدارة وفضاء الولي دون الخروج من التطبيق، والتحميل يغطي الشاشة حتى تجهز الصفحة الجديدة
   // زر «رجوع» يظهر فوق الصفحات القديمة فقط، وزر الرجوع في الهاتف يعمل أيضًا
   var bk=document.getElementById('bk'),backTo='';
@@ -126,7 +128,7 @@
   function snoozed(){try{return Number(localStorage.getItem(key)||0)>Date.now();}catch(e){return false;}}
   function hide(){ins.classList.remove('on');try{localStorage.setItem(key,String(Date.now()+7*864e5));}catch(e){}}
   document.getElementById('insX').onclick=hide;
-  window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();evt=e;if(!standalone&&!snoozed()){setTimeout(function(){ins.classList.add('on');},4000);}});
+  window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();evt=e;});   // 10 ديسمبر: الشريط القديم لا يظهر؛ نافذة التثبيت داخل المنصة تحلّ محله
   document.getElementById('insB').onclick=function(){if(evt){evt.prompt();evt.userChoice.then(function(){ins.classList.remove('on');evt=null;});}else{hide();}};
   var ios=/iphone|ipad|ipod/i.test(navigator.userAgent);
   // 3 نوفمبر: جسر الجولة داخل المنصة: تسأل هل التثبيت متاح، وتطلبه بزر «تثبيت التطبيق الآن»
