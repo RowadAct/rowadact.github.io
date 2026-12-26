@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html dir="rtl" lang="ar">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<title>شاشة الحلقة — رواد</title>
+<link rel="icon" href="/seasonal/icon-192.png">
+<style>
+@font-face{font-family:'Graphik Arabic';src:url(/assets/graphik-bold.woff2) format('woff2');font-weight:700}
+html,body{margin:0;height:100%;overflow:hidden;background:#F3F7FC;font-family:'Graphik Arabic',Tahoma,sans-serif}
+iframe{position:fixed;inset:0;width:100%;height:100%;border:0}
+#l{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#F3F7FC;transition:opacity .4s;text-align:center;color:#0B3D7A;font-weight:700;font-size:22px;line-height:1.7;padding:24px}
+#l img{width:170px;animation:p 1.4s ease-in-out infinite alternate}#l.out{opacity:0;pointer-events:none}
+@keyframes p{to{transform:scale(1.07);opacity:.75}}
+</style>
+</head>
+<body>
+<iframe id="f" title="شاشة الحلقة" allow="fullscreen; autoplay" allowfullscreen></iframe>
+<div id="l"><img alt="الرواد" src="/assets/logo.png"></div>
+<script>
+(function(){
+  // نفس رابط النشر الموجود في index.html. إن تغيّر النشر يتغيّر هنا أيضًا.
+  var APP='https://script.google.com/macros/s/AKfycbypwtTMltxKVgJGOYucsKr2wL_xowhIiDF_tnztIwxr574IpC4zpCvRg4r0P0I2pfgg/exec';
+  var c=(new URLSearchParams(location.search).get('c')||'').replace(/[^a-f0-9]/g,'').slice(0,64),l=document.getElementById('l'),f=document.getElementById('f');
+  if(!c){l.textContent='الرابط ناقص. افتحوا الشاشة من زر «شاشة الحلقة» في تبويب «النقاط».';return;}
+  f.addEventListener('load',function(){setTimeout(function(){l.classList.add('out');},900);});
+  f.src=APP+'?page=screen&c='+c;
+})();
+</script>
+</body>
+</html>
