@@ -92,7 +92,11 @@
   var joinTeam=qs.has('team');
   // 10 ديسمبر: رابط تصفّح البرامج دون تسجيل: rowadact.github.io/seasonal/?progs
   var progs=qs.has('progs');
-  function url(page){var u=APP+'?page='+page+'&shell=1';if(deep&&page==='admin'){u+='&sec='+deep;deep='';}if(joinTeam&&page==='app'){u+='&join=team';}if(progs&&page==='app'){u+='&progs=1';progs=false;}return u;}
+  // 30 ديسمبر: رابط الدخول المباشر للولي: ‎/seasonal/#k=... يُمحى من العنوان فورًا، ويُسلَّم لصفحة الدخول مرة واحدة
+  var lk='',lk0=/^#k=([\w.\-]{40,90})$/.exec(location.hash||'');if(lk0){lk=lk0[1];try{history.replaceState(null,'',location.pathname);}catch(x){}}
+  window.addEventListener('hashchange',function(){if(/^#k=/.test(location.hash)){location.reload();}});
+  var lkUrl=!!lk;
+  function url(page){var u=APP+'?page='+page+'&shell=1';if(lkUrl&&page==='app'){u+='&sec=lk';lkUrl=false;}if(deep&&page==='admin'){u+='&sec='+deep;deep='';}if(joinTeam&&page==='app'){u+='&join=team';}if(progs&&page==='app'){u+='&progs=1';progs=false;}return u;}
   // نقبل الرسائل من صفحة المنصة الداخلية فقط
   function fromApp(e){return /\.googleusercontent\.com$/.test(String(e.origin||''));}
   var f=document.getElementById('f');
@@ -103,7 +107,7 @@
   // آخر فضاء فُتح يُفتح مباشرة، فلا تمرّ صفحة الدخول ثم الفضاء (تحميلان). إن انتهت الجلسة يعود الفضاء نفسه إلى الدخول.
   function lastPg(){try{var v=localStorage.getItem('rs_last')||'';return /^(admin|parent|team)$/.test(v)?v:'';}catch(e){return '';}}
   function keepPg(p){try{localStorage.setItem('rs_last',p);}catch(e){}}
-  f.src=url(deep?'admin':((joinTeam||progs)?'app':(lastPg()||'app')));
+  f.src=url(lk?'app':deep?'admin':((joinTeam||progs)?'app':(lastPg()||'app')));
   // الانتقال بين الدخول ولوحة الإدارة وفضاء الولي دون الخروج من التطبيق، والتحميل يغطي الشاشة حتى تجهز الصفحة الجديدة
   // زر «رجوع» يظهر فوق الصفحات القديمة فقط، وزر الرجوع في الهاتف يعمل أيضًا
   var bk=document.getElementById('bk'),backTo='';
@@ -143,6 +147,7 @@
     // 7 ديسمبر: نسخة من الدخول عند الغلاف (تخزين أساسي لا يمسحه آيفون)، تُرجَع للمنصة إن ضاع تخزينها
     if(d.rm==='kv'){try{if(d.v){localStorage.setItem('rs_sess',String(d.v));}else{localStorage.removeItem('rs_sess');}}catch(x){}}
     if(d.rm==='kv?'){try{e.source.postMessage({rm:'kv!',v:localStorage.getItem('rs_sess')||'',last:lastPg()},'*');}catch(x){}}
+    if(d.rm==='pk?'){try{e.source.postMessage({rm:'pk!',v:lk},e.origin);}catch(x){}lk='';return;}
     if(d.rm==='reload'){try{location.reload();}catch(x){}return;}
     if(d.rm==='env?'){try{e.source.postMessage({rm:'env',can:!!evt,standalone:!!standalone,ios:ios},'*');}catch(x){}}
     if(d.rm==='install'){if(evt){var src=e.source;evt.prompt();evt.userChoice.then(function(c){ins.classList.remove('on');evt=null;try{src.postMessage({rm:'installed',ok:c&&c.outcome==='accepted'},'*');}catch(x){}});}}
