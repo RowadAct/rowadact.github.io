@@ -65,6 +65,9 @@ var FA = [
   ['صلاة الجماعة', 'قال رسول الله صلى الله عليه وسلم', '«صلاة الجماعة أفضل من صلاة الفذّ بسبع وعشرين درجة»', 'متفق عليه'],
   ['حسن الخلق', 'قال رسول الله صلى الله عليه وسلم', '«تبسّمك في وجه أخيك لك صدقة»', 'رواه الترمذي']];
 
+/* «الأستاذ» قبل أسماء أساتذة المخيمين */
+var UST = ['نعيم', 'أنيس', 'عصام', 'أسامة سليمان', 'رابح يوسف', 'حميد اوجانة', 'خياط سليمان', 'حريز رضوان', 'عبدالحفيظ', 'أمحمدي يونس', 'إدريس بوراس', 'خياط ايمن'];
+function ust(x){ var w = String(x.w || '').trim(); if (w && !/^(ال)?(أستاذ|دكتور|شيخ)\s|^الأستاذ/.test(w) && UST.some(function(n){ return w.indexOf(n) !== -1; })) x.w = 'الأستاذ ' + w; return x; }
 /* ───── الحالة ───── */
 var I = [], V = '', D = '', OFF = 0, RTT = 1e9, N = 0, NET = 0;
 var S = { ph:'pre', id:'', t:0, ex:0, p:0, pa:0, au:1, fx:1, fa:1, fi:0, dl:0 };   // ph: pre | cd | thx | fa | sus | on | fin
@@ -90,7 +93,7 @@ function next(){
   var y = I[i + 1]; if (!y) return go('fin');
   if (isTl(y) || isPer(y) || (x && x.k === 'sp' && y.k === 'sp')) return go('on', y.id);
   if (x && (x.k === 'open' || x.k === 'vid' || x.k === 'tea' || x.k === 'pray' || x.k === 'rec')) return go(/^(act|fun)$/.test(y.k) ? 'sus' : 'on', y.id);
-  S.pv = x ? x.id : ''; go('thx', y.id);
+  var big = /^(act|fun)$/.test(y.k); go(big ? (S.fa ? 'fa' : 'sus') : 'on', y.id);   // دون شاشة شكر (طلب 31 ديسمبر)
 }
 function after(){   // نهاية مرحلة انتقالية
   var y = cur(), big = y && /^(act|fun)$/.test(y.k);
@@ -117,7 +120,7 @@ function ask(soon){ if (soon) { if (BUSY) { AG = 1; return; } clearTimeout(TM); 
   fetch(APP + '?page=hall&k=' + K + '&v=' + encodeURIComponent(V) + '&s=' + encodeURIComponent(JSON.stringify(st)) + '&_=' + t0, { signal: ab ? ab.signal : undefined, redirect:'follow' }).then(function(r){ return r.json(); }).then(function(r){
     NET = Date.now(); if (r.err) { ready(r.err, 1); return; } if (r.fail) return;
     var rt = Date.now() - t0; if (rt < RTT + 150) { RTT = Math.min(RTT, rt); var o = r.now + rt * .35 - Date.now(); if (Math.abs(o - OFF) > 700) { var df = o - OFF; OFF = o; if (S.t && S.ph !== 'cd') { S.t += df; if (S.p) S.p += df; } } }
-    if (r.I) { var b4 = JSON.stringify(cur()); if (D && D !== r.d) { S.ph = 'pre'; S.id = ''; } I = r.I; V = r.v; D = r.d; keep(); if (!RDY) { N = Math.max(N, SAVED ? N : r.n); ready(); } else if (S.ph === 'pre' || (S.ph === 'on' && b4 !== JSON.stringify(cur()))) scene(1); }
+    if (r.I) { var b4 = JSON.stringify(cur()); if (D && D !== r.d) { S.ph = 'pre'; S.id = ''; } I = r.I.map(ust); V = r.v; D = r.d; keep(); if (!RDY) { N = Math.max(N, SAVED ? N : r.n); ready(); } else if (S.ph === 'pre' || (S.ph === 'on' && b4 !== JSON.stringify(cur()))) scene(1); }
     (r.L || []).filter(function(q){ return q.n > N && r.now - q.t < 90000; }).forEach(function(q){ N = q.n; cmd(q.c, q.a); AG = 1; }); if (r.n > N) N = r.n;
   }).catch(function(){ if (!RDY && !I.length) $('gm').innerHTML = '<span class="e">تحقق من الاتصال بالإنترنت. تعيد الشاشة المحاولة وحدها.</span>'; }).then(function(){ clearTimeout(kt); BUSY = 0; TM = setTimeout(ask, AG ? 60 : 1200); AG = 0; }); }
 
@@ -138,13 +141,13 @@ var snd = (function(){ var A = null, M = null, G = null, o = {};
   o.start = function(){ try { if (!A) { A = new (window.AudioContext || window.webkitAudioContext)(); M = A.createDynamicsCompressor(); G = A.createGain(); G.connect(M); M.connect(A.destination); o.vol(); } A.resume(); } catch (e) {} };
   o.vol = function(){ if (G) G.gain.setTargetAtTime(S.fx ? .95 : 0, A.currentTime, .05); };
   var CN = null; o.stop = function(){ if (CN) { var g = CN; CN = null; g.gain.setTargetAtTime(0, A.currentTime, .15); setTimeout(function(){ g.disconnect(); }, 900); } };
-  o.count = function(left){ if (!A) return; o.stop(); CN = A.createGain(); CN.connect(G); count(A, CN, A.currentTime + left, 60 - left); };
+  o.count = function(left){ if (!A) return; o.stop(); CN = A.createGain(); CN.connect(M); count(A, CN, A.currentTime + left, 60 - left); };
   o.end = function(){ CN = null; };   // انتهى العد وحده: تُترك الخاتمة ترنّ
   o.chime = function(){ if (A) [69,74,78].forEach(function(m, j){ bell(A, G, m, A.currentTime + .05 + j * .12, .08); }); };
   o.tick = function(hi){ if (A) tickS(A, G, A.currentTime + .01, hi, .3); };
   /* انتقال خفيف: نسمة ثم رنّة */
   function swish(C, out, t){ var n = Math.floor(C.sampleRate * .75), b = C.createBuffer(1, n, C.sampleRate), d = b.getChannelData(0), s = C.createBufferSource(), q = C.createBiquadFilter(), g = C.createGain(); for (var i = 0; i < n; i++) d[i] = Math.random() * 2 - 1; s.buffer = b; q.type = 'bandpass'; q.Q.value = 1.1; q.frequency.setValueAtTime(420, t); q.frequency.exponentialRampToValueAtTime(2600, t + .38); q.frequency.exponentialRampToValueAtTime(900, t + .75); g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(.2, t + .34); g.gain.linearRampToValueAtTime(.0001, t + .75); s.connect(q); q.connect(g); g.connect(out); s.start(t); bell(C, out, 81, t + .36, .075); bell(C, out, 86, t + .47, .055); }
-  o.vid = function(sec, mk){ if (!A) return; o.stop(); CN = A.createGain(); CN.connect(G); var C = A, T = A.currentTime + .1, CH = [[50,57,62,66,69],[55,59,62,67,71],[47,54,59,62,66],[45,52,57,61,64]], AR = [1,2,3,4,3,2,4,3], n = Math.ceil(sec / 4);
+  o.vid = function(sec, mk){ if (!A) return; o.stop(); CN = A.createGain(); CN.connect(M); var C = A, T = A.currentTime + .1, CH = [[50,57,62,66,69],[55,59,62,67,71],[47,54,59,62,66],[45,52,57,61,64]], AR = [1,2,3,4,3,2,4,3], n = Math.ceil(sec / 4);
     for (var k = 0; k < n; k++) { var t = T + k * 4, c = CH[k % 4]; c.slice(0, 4).forEach(function(m, j){ var a = C.createOscillator(), g = C.createGain(); a.type = j ? 'triangle' : 'sine'; a.frequency.value = hz(m); g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(.05, t + 1); g.gain.setValueAtTime(.05, t + 3); g.gain.linearRampToValueAtTime(.0001, t + 4.6); a.connect(g); g.connect(CN); a.start(t); a.stop(t + 4.7); }); for (var i = 0; i < 8; i++) bell(C, CN, c[AR[i]] + 12, t + i * .5, i % 4 ? .035 : .055); }
     (mk || []).forEach(function(z){ if (z > .1) swish(C, CN, T + z - .2); });
     CN.gain.setValueAtTime(1, T + Math.max(1, sec - 5)); CN.gain.linearRampToValueAtTime(.0001, T + sec); };
@@ -280,7 +283,7 @@ function html(){
   if (ph === 'fin') return '<div class="a c up" style="top:130px;font-size:66px;font-weight:700;color:#DCEBFF;line-height:1.5">شكرا لحضوركم</div>' + title('إلى اللقاء', 'See you soon', 210) + '<div class="late3 a c gold" style="top:800px;font-size:52px;font-weight:800">مخيم رواد القرآن <span style="color:#FFC865;margin:0 22px">✦</span> مخيم رواد الإنجليزية</div>';
   if (!x) return '';
   if (x.k === 'open') return '<div class="a c up" style="top:70px;font-size:64px;font-weight:700;color:#DCEBFF;line-height:1.5">بسم الله الرحمن الرحيم</div>' + title('حفل الختام', 'Closing Ceremony', 150) + caps(x, 'مخيم رواد القرآن <span style="color:#FFC865;margin:0 16px">✦</span> مخيم رواد الإنجليزية');
-  if (x.k === 'tea') { if (SUB && S.fa) return faH(); return title(x.ti, x.en) + caps(x, 'نعود إليكم ' + nn(hm(S.t + S.pa + tot()))); }
+  if (x.k === 'tea') { if (SUB === 1) { var L2 = I.slice(ix(x.id) + 1).filter(function(z){ return z.k !== 'end'; }).slice(0, 6); if (L2.length) return '<div class="a c up gt" style="top:120px;font-size:110px;line-height:1.5">بعد الاستراحة</div><div class="pg up d1" style="grid-template-columns:1fr;left:560px;right:200px;top:345px;gap:20px">' + L2.map(function(z){ return '<div style="font-size:54px">' + esc(z.ti) + '</div>'; }).join('') + '</div>'; } if (SUB === 2 && S.fa) return faH(); return title(x.ti, x.en) + caps(x, 'نعود إليكم ' + nn(hm(S.t + S.pa + tot()))); }
   if (x.k === 'end' || x.k === 'pray' || x.k === 'rec') return title(x.ti, x.en) + caps(x, x.k === 'end' ? 'تقبّل الله منا ومنكم' : esc(CM(x)));
   if (x.k === 'vid') return vidH(); if (isPer(x) && x.w) return perH(x);
   return title(x.ti, x.en) + caps(x);
@@ -296,7 +299,7 @@ function tick(){
   if (S.ph === 'pre') { var o = I[opI()]; if (o) { var d = at(o.s) - 60000 - now(); if (S.au && d <= 0 && d > -58000) return go('cd', '', at(o.s) - 60000); } var k = 'pre||' + preK(); if (SKEY && !SW && SKEY !== k) { SUB = 0; return scene(); } if (!SW && preK() === 'rec') rot([20000, 14000, 13000]); }
   if (S.ph === 'cd') { var L = Math.ceil((S.t + 60000 - now()) / 1000); if (L <= 0) { snd.end(); S.ph = 'on'; var op = I[opI()]; S.id = op ? op.id : ''; S.t = now(); S.ex = 0; S.p = S.pa = 0; S.dl = op ? Math.round((S.t - at(op.s)) / 60000) : 0; burst(160, 960, 500, 900); gust(function(){ scene(1); }); keep(); ask(1); return; } var c = $('cdN'); if (c && LSC !== 'c' + L) { LSC = 'c' + L; c.textContent = L; c.classList.remove('pls'); if (L <= 10) { void c.offsetWidth; c.classList.add('pls'); } } return; }
   if (DUR[S.ph] && !S.p) { var u = now() - S.t - S.pa; if (S.ph === 'sus') { var s = Math.ceil((DUR.sus - 800 - u) / 1000), z = $('suN'), v = s <= 3 && s >= 1 ? s : ''; if (z && LSC !== 's' + v) { LSC = 's' + v; z.textContent = v; if (v) { z.classList.remove('pls'); void z.offsetWidth; z.classList.add('pls'); snd.tick(v % 2); } } } if (u >= DUR[S.ph] && !SW) { if (S.ph === 'fa') S.fi++; after(); } return; }
-  var m = document.querySelector('.mo'), f = 1; if (S.ph === 'on') { var x = cur(); if (!x) return; if (x.k === 'vid') return vidTick(x); f = Math.max(0, rem() / Math.max(1, tot())); if (x.k === 'tea' && !SW && rem() > 20000) rot([22000, 13000]); else if (SUB && !SW && x.k === 'tea') { SUB = 0; scene(); } }
+  var m = document.querySelector('.mo'), f = 1; if (S.ph === 'on') { var x = cur(); if (!x) return; if (x.k === 'vid') return vidTick(x); f = Math.max(0, rem() / Math.max(1, tot())); if (x.k === 'tea' && !SW && rem() > 20000) rot([22000, 13000, 13000]); else if (SUB && !SW && x.k === 'tea') { SUB = 0; scene(); } }
   if (m) { var key = Math.round(f * 900) + (SW ? 's' : ''); if (LSC !== key) { LSC = key; if (f > 0) moon(m, f); m.style.opacity = f > 0 ? 1 : 0; var i = document.querySelector('.ln i'); if (i) i.style.width = f * 100 + '%'; } }
 }
 function rot(A){ var t = Date.now(); if (!SUT || !SKEY) SUT = t; if (t - SUT < A[SUB]) return; if (SUB === A.length - 1) S.fi++; SUB = (SUB + 1) % A.length; if (!S.fa && SUB === A.length - 1) SUB = 0; SUT = t; gust(function(){ scene(1); }); }
